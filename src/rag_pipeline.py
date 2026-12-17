@@ -81,6 +81,7 @@ def criar_vector_store(chunks: list[Document], recriar: bool = True) -> Chroma:
         embedding=get_embeddings(),
         collection_name=COLECAO,
         persist_directory=str(CHROMA_DIR),
+        collection_metadata={"hnsw:space": "cosine"},  # o padrão do Chroma é L2; ver ADR-001
     )
 
 
