@@ -1,0 +1,24 @@
+flowchart TD
+    subgraph INGESTAO["Ingestão (offline, a cada atualização da base)"]
+        A[("a. Fonte de dados<br/>politicas_bytebank.csv<br/>50 trechos · 5 domínios")]
+        B["b. Carregamento<br/>1 linha = 1 Document<br/>page_content = conteudo<br/>metadata = id, dominio, secao, nivel_acesso, origem"]
+        C["c. Chunking<br/>RecursiveCharacterTextSplitter<br/>chunk_size=500 · separa por parágrafo → frase → palavra"]
+        D["d. Overlap<br/>chunk_overlap=100<br/>preserva contexto entre chunks"]
+        M["Enriquecimento de metadados<br/>categoria semântica por palavras-chave"]
+        E["e. Embeddings<br/>paraphrase-multilingual-MiniLM-L12-v2<br/>open source · local · 384 dimensões"]
+        F[("f. Vector store<br/>ChromaDB persistente<br/>coleção politicas_bytebank")]
+        A --> B --> C --> D --> M --> E --> F
+    end
+
+    subgraph CONSULTA["Consulta (online, a cada pergunta)"]
+        Q["Pergunta do cliente"]
+        QE["Embedding da pergunta<br/>(mesmo modelo da ingestão)"]
+        G["g. Retriever<br/>similaridade de cosseno · k=8<br/>filtro de metadados: nivel_acesso"]
+        H["h. Re-ranking<br/>LLM atribui nota 0-10 a cada chunk<br/>mantém os 4 melhores"]
+        I["i. Geração<br/>LLM (GPT-4o-mini / Gemini), temperatura 0<br/>responde só com base no contexto"]
+        J["j. Resposta + source_documents<br/>ids, domínio e seção das fontes"]
+        Q --> QE --> G --> H --> I --> J
+    end
+
+    F -. busca vetorial .-> G
+    J --> K["Log de auditoria<br/>pergunta, versão da base, fontes, resposta"]

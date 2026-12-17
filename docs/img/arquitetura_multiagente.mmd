@@ -1,0 +1,45 @@
+flowchart TB
+    U(["Cliente"]) --> FE["(a) Front-end<br/>Gradio / Streamlit"]
+
+    subgraph BFA["(b) BFA · Backend for Agents"]
+        direction LR
+        CAT[("(d) Catálogo de agentes<br/>Agent Cards")]
+        SUP{{"Supervisor / roteador<br/>classifica a intenção (LLM)"}}
+        SINT["Síntese da<br/>resposta final"]
+        MEM[("Memória<br/>semântica · episódica<br/>procedural")]
+        SNAP[("(h) 📸 Checkpointer<br/>snapshot após cada nó<br/>e antes de cada HITL")]
+        CAT -- "descoberta" --> SUP
+        MEM <--> SUP
+        SUP --> SINT
+        SUP -.-> SNAP
+    end
+
+    FE <--> SUP
+    SINT --> FE
+
+    subgraph AGENTES["(c) Agentes especializados · serviços isolados"]
+        direction LR
+        CC["Agente conta_corrente<br/>A2A · streaming SSE"]
+        CR["Agente cartao_credito<br/>A2A · webhook"]
+        SP["Agente suporte<br/>A2A · streaming SSE"]
+    end
+
+    SUP == "(e) A2A: envia tarefa / recebe resultado" ==> AGENTES
+
+    subgraph HITL["(g) Human-in-the-Loop"]
+        direction LR
+        H1["👤 Analista de crédito<br/>cartão Platinum ou<br/>limite acima de R$20.000"]
+        H2["👤 Analista antifraude<br/>contestação de fraude"]
+    end
+
+    CR -. "interrupt_before → snapshot<br/>retoma após decisão" .-> H1
+    SP -. "interrupt_before → snapshot<br/>retoma após decisão" .-> H2
+
+    subgraph MCP["(f) Servidor MCP · Bytebank Core"]
+        direction LR
+        T["🔧 Ferramentas · mutações<br/>criar_conta · solicitar_cartao<br/>bloquear_cartao · abrir_contestacao"]
+        R["📄 Recursos · leitura<br/>consultar_saldo · consultar_fatura<br/>politicas://dominio (RAG)"]
+        P["💬 Prompts<br/>resposta_padrao_banco<br/>explicacao_tarifas"]
+    end
+
+    AGENTES == "MCP" ==> MCP

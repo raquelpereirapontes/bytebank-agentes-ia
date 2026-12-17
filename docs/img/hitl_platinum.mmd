@@ -1,0 +1,25 @@
+sequenceDiagram
+    actor C as Cliente
+    participant S as Supervisor
+    participant A as Agente cartao_credito
+    participant G as Grafo (checkpointer)
+    actor H as Analista de crédito
+    C->>S: "Quero o cartão Platinum"
+    S->>A: A2A: tarefa solicitar_cartao(Platinum)
+    A->>A: Verifica requisitos via MCP (renda >= R$15.000 ou investimentos > R$100.000)
+    A->>G: Chega ao nó "efetivar_solicitacao" (interrupt_before)
+    G->>G: Salva snapshot (thread_id, dados do pedido, análise)
+    A-->>S: Tarefa em "input-required"
+    S-->>C: "Sua solicitação está em análise. Avisaremos em breve."
+    G->>H: Notifica a fila de aprovação com o resumo do pedido
+    alt Aprovado
+        H->>G: update_state(decisao="aprovado")
+        G->>A: Retoma do snapshot e executa solicitar_cartao (ferramenta MCP)
+        A-->>S: Webhook: tarefa "completed"
+        S-->>C: "Seu cartão Platinum foi aprovado!"
+    else Rejeitado
+        H->>G: update_state(decisao="rejeitado", motivo=...)
+        G->>A: Retoma e segue para o nó "cancelar"
+        A-->>S: Webhook: tarefa "completed" (rejeitada)
+        S-->>C: Informa a decisão, o motivo e alternativas (ex.: cartão Gold)
+    end

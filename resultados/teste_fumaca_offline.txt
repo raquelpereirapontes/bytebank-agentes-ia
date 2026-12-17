@@ -1,0 +1,101 @@
+TESTE DE FUMAÇA EM MODO OFFLINE (sem chave de API): valida carregamento, chunking, metadados, ChromaDB, retriever e grafo.
+A recuperação usa embeddings de contagem de palavras; não representa a qualidade final. Rode com embeddings reais para os resultados oficiais.
+
+50 documentos -> 50 chunks
+
+=== Etapa 3.2: retriever (similarity, k=4) ===
+
+Pergunta: Quais documentos preciso para abrir uma conta corrente?
+  - id=1 | conta_corrente/abertura | publico | categoria=abertura
+    Para abrir uma conta corrente no Bytebank é necessário ser maior de 18 anos e apresentar CPF válido, comprovan...
+  - id=2 | conta_corrente/abertura | publico | categoria=abertura
+    Menores de 18 anos podem abrir conta conjunta com responsável legal que já possua conta ativa no Bytebank há p...
+  - id=5 | conta_corrente/encerramento | publico | categoria=abertura
+    O encerramento de conta corrente pode ser solicitado pelo aplicativo ou presencialmente. O prazo de processame...
+  - id=18 | rh/home_office | interno | categoria=rh
+    A política de trabalho remoto do Bytebank permite até 3 dias de home office por semana para áreas administrati...
+
+Pergunta: Qual é a anuidade do cartão Gold e como isentar?
+  - id=9 | cartao_credito/anuidade | publico | categoria=cartao
+    O cartão Silver não possui anuidade. O cartão Gold possui anuidade de R$29,90 mensais, isentável com gastos ac...
+  - id=10 | cartao_credito/anuidade | interno | categoria=cartao
+    Clientes que possuem conta há mais de 2 anos e nunca tiveram inadimplência recebem desconto de 50% na anuidade...
+  - id=7 | cartao_credito/solicitacao | publico | categoria=cartao
+    O cartão de crédito Bytebank está disponível nas modalidades Silver, Gold e Platinum. A aprovação depende de a...
+  - id=12 | cartao_credito/bloqueio | publico | categoria=cartao
+    Em caso de perda ou roubo, o bloqueio do cartão deve ser feito imediatamente pelo aplicativo ou pela central d...
+
+Pergunta: Em quanto tempo o Bytebank exclui meus dados pessoais pela LGPD?
+  - id=26 | seguranca/lgpd | publico | categoria=seguranca
+    O Bytebank coleta e processa dados pessoais em conformidade com a LGPD (Lei 13.709/2018). O encarregado de dad...
+  - id=40 | seguranca/incidentes | interno | categoria=seguranca
+    Vazamentos de dados pessoais devem ser comunicados à ANPD (Autoridade Nacional de Proteção de Dados) em até 72...
+  - id=23 | rh/codigo_conduta | interno | categoria=seguranca
+    O uso de dispositivos pessoais para acessar sistemas internos é permitido apenas com autenticação multifator (...
+  - id=28 | seguranca/lgpd | publico | categoria=seguranca
+    Solicitações de exclusão de dados pessoais (direito ao esquecimento) são processadas em até 15 dias úteis. Dad...
+
+=== Etapa 3.3: RAG com re-ranking x LLM sem RAG ===
+Sem RAG: (modo offline: sem LLM)
+Com RAG: (modo offline: sem LLM) Contexto recuperado:
+[id: 32] O limite de transferência via Pix no período noturno (20h às 6h) é de R$1.000 por transação. O cliente pode solicitar aumento do limite noturno pelo aplicativo com prazo de ativação de 24 horas.
+[id: 11] O limite inicial do cartão é definido pela análise de crédito. Aumentos de limite podem ser solicitados a cada 6 meses. O limite máximo do Silver é R$5.000, do Gold é R$20.000 e do Platinum é R$80.000.
+[id: 31] Chaves Pix podem ser cadastradas usando CPF, e-mail, telefone ou chave aleatória. O limite de cadastro é de 5 chaves por conta. Transferências Pix são processadas em até 10 segundos.
+[id: 3] A conta corrente digital Bytebank não possui tarifa de manutenção mensal. Transferências via Pix são ilimitadas e gratuitas. TEDs possuem limite de 5 gratuitas por mês e R$9,90 por transferência adicional.
+  - id=32 | conta_corrente/pix | publico | categoria=pix
+    O limite de transferência via Pix no período noturno (20h às 6h) é de R$1.000 por transação. O cliente pode so...
+  - id=11 | cartao_credito/limite | publico | categoria=cartao
+    O limite inicial do cartão é definido pela análise de crédito. Aumentos de limite podem ser solicitados a cada...
+  - id=31 | conta_corrente/pix | publico | categoria=pix
+    Chaves Pix podem ser cadastradas usando CPF, e-mail, telefone ou chave aleatória. O limite de cadastro é de 5 ...
+  - id=3 | conta_corrente/tarifas | publico | categoria=tarifas
+    A conta corrente digital Bytebank não possui tarifa de manutenção mensal. Transferências via Pix são ilimitada...
+
+================ GRAFO MULTIAGENTE ================
+=== Grafo em Mermaid ===
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	classificar(classificar)
+	conta_corrente(conta_corrente)
+	cartao_credito(cartao_credito)
+	suporte(suporte)
+	sintetizar(sintetizar)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> classificar;
+	cartao_credito --> sintetizar;
+	classificar -.-> cartao_credito;
+	classificar -.-> conta_corrente;
+	classificar -.-> suporte;
+	conta_corrente --> sintetizar;
+	suporte --> sintetizar;
+	sintetizar --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+
+
+Pergunta: Quanto custa fazer uma TED na conta digital?
+Classificação: conta_corrente
+[Agente: Conta Corrente]
+A conta digital não tem tarifa de manutenção, o Pix é ilimitado e gratuito e há 5 TEDs gratuitas por mês (R$9,90 cada adicional).
+
+Posso ajudar em mais alguma coisa?
+
+Pergunta: Qual a anuidade do cartão Platinum?
+Classificação: cartao_credito
+[Agente: Cartão de Crédito]
+Temos os cartões Silver (sem anuidade), Gold (R$29,90/mês, isento acima de R$2.000 em gastos) e Platinum (R$59,90/mês, isento acima de R$5.000). A aprovação depende de análise de crédito.
+
+Posso ajudar em mais alguma coisa?
+
+Pergunta: Vi uma compra que não reconheço, o que faço?
+Classificação: suporte
+[Agente: Suporte]
+Você pode falar conosco pelo chat do aplicativo (24h), pelo 0800-123-4567 (seg a sex, 8h-20h) ou por suporte@bytebank.com.br. Transações não reconhecidas devem ser contestadas em até 48 horas.
+
+Posso ajudar em mais alguma coisa?
