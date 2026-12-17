@@ -42,7 +42,7 @@ Python 3.10+ · LangChain · LangGraph · ChromaDB · Sentence Transformers (emb
 ## Como executar
 
 ```bash
-git clone https://github.com/<seu-usuario>/bytebank-agentes-ia.git
+git clone https://github.com/raquelpereirapontes/bytebank-agentes-ia.git
 cd bytebank-agentes-ia
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
