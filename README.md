@@ -63,6 +63,7 @@ Sem chave de API, é possível rodar um teste de fumaça com `LLM_PROVIDER=offli
 - **Embeddings open source locais:** parte das políticas é `interno` e não deve sair do ambiente do banco.
 - **Metadado `nivel_acesso`:** o chatbot de clientes filtra apenas trechos `publico`.
 - **Re-ranking com LLM:** recupera 8 trechos, reordena por relevância e usa os 4 melhores.
+- **Roteamento explícito e auditável:** o supervisor usa saída estruturada (domínio, confiança e motivo), com definições, regras de desempate (ex.: fraude vai para o suporte, mesmo envolvendo cartão ou Pix) e exemplos. Confiança abaixo de 0,6 ou domínio inválido levam ao agente de suporte. Sem LLM, o supervisor usa palavras-chave com pesos. A tabela `ROTAS` liga a classificação ao nó de destino, e cada decisão fica registrada no estado.
 - **A2A entre agentes, MCP para sistemas:** os agentes são serviços independentes, e as integrações com o core bancário são escritas uma vez.
 - **Human-in-the-Loop** antes de toda mutação de alto impacto (cartão Platinum, contestação de fraude).
 

@@ -1,5 +1,5 @@
 TESTE DE FUMAÇA EM MODO OFFLINE (sem chave de API): valida carregamento, chunking, metadados, ChromaDB, retriever e grafo.
-A recuperação usa embeddings de contagem de palavras; não representa a qualidade final. Rode com embeddings reais para os resultados oficiais.
+A recuperação usa embeddings de contagem de palavras e a classificação usa palavras-chave; não representa a qualidade final.
 
 50 documentos -> 50 chunks
 
@@ -80,21 +80,40 @@ graph TD;
 
 
 Pergunta: Quanto custa fazer uma TED na conta digital?
-Classificação: conta_corrente
+Rota: conta_corrente | confiança: 1.0 | método: palavras_chave
+Motivo: Pontuação por palavras-chave: {'suporte': 0, 'cartao_credito': 0, 'conta_corrente': 4}
 [Agente: Conta Corrente]
-A conta digital não tem tarifa de manutenção, o Pix é ilimitado e gratuito e há 5 TEDs gratuitas por mês (R$9,90 cada adicional).
+A conta digital não tem tarifa de manutenção, o Pix é ilimitado e gratuito e há 5 TEDs gratuitas por mês (R$9,90 cada adicional). No período noturno (20h às 6h), o Pix é limitado a R$1.000 por transação.
 
 Posso ajudar em mais alguma coisa?
 
 Pergunta: Qual a anuidade do cartão Platinum?
-Classificação: cartao_credito
+Rota: cartao_credito | confiança: 1.0 | método: palavras_chave
+Motivo: Pontuação por palavras-chave: {'suporte': 0, 'cartao_credito': 8, 'conta_corrente': 0}
 [Agente: Cartão de Crédito]
 Temos os cartões Silver (sem anuidade), Gold (R$29,90/mês, isento acima de R$2.000 em gastos) e Platinum (R$59,90/mês, isento acima de R$5.000). A aprovação depende de análise de crédito.
 
 Posso ajudar em mais alguma coisa?
 
 Pergunta: Vi uma compra que não reconheço, o que faço?
-Classificação: suporte
+Rota: suporte | confiança: 1.0 | método: palavras_chave
+Motivo: Pontuação por palavras-chave: {'suporte': 8, 'cartao_credito': 0, 'conta_corrente': 0}
+[Agente: Suporte]
+Você pode falar conosco pelo chat do aplicativo (24h), pelo 0800-123-4567 (seg a sex, 8h-20h) ou por suporte@bytebank.com.br. Transações não reconhecidas devem ser contestadas em até 48 horas.
+
+Posso ajudar em mais alguma coisa?
+
+Pergunta: Apareceu um Pix que não fiz na minha conta
+Rota: suporte | confiança: 0.67 | método: palavras_chave
+Motivo: Pontuação por palavras-chave: {'suporte': 8, 'cartao_credito': 0, 'conta_corrente': 4}
+[Agente: Suporte]
+Você pode falar conosco pelo chat do aplicativo (24h), pelo 0800-123-4567 (seg a sex, 8h-20h) ou por suporte@bytebank.com.br. Transações não reconhecidas devem ser contestadas em até 48 horas.
+
+Posso ajudar em mais alguma coisa?
+
+Pergunta: Bom dia!
+Rota: suporte | confiança: 0.0 | método: fallback (palavras_chave)
+Motivo: Confiança 0.0 abaixo de 0.6; encaminhado ao suporte. (Nenhuma palavra-chave encontrada)
 [Agente: Suporte]
 Você pode falar conosco pelo chat do aplicativo (24h), pelo 0800-123-4567 (seg a sex, 8h-20h) ou por suporte@bytebank.com.br. Transações não reconhecidas devem ser contestadas em até 48 horas.
 
